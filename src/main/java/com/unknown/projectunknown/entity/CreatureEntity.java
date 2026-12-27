@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-public class CreatureEntity extends PathfinderMob {
+public class CreatureEntity extends PathfinderMob {\n    private int attackSequenceDelay = 0;
     public CreatureEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
         this.xpReward = 0;
