@@ -30,6 +30,50 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.2.0'
 }
 
+// Build a deterministic 128x128 creature atlas and package it with the mod.
+tasks.register('generateCreatureTexture') {
+    doLast {
+        def out = file('src/main/resources/assets/projectunknown/textures/entity/creature.png')
+        out.parentFile.mkdirs()
+        def image = new java.awt.image.BufferedImage(128, 128, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+        def random = new java.util.Random(913731L)
+        for (int y = 0; y < 128; y++) {
+            for (int x = 0; x < 128; x++) {
+                int n = random.nextInt(43) - 21
+                int red = 22 + n
+                int green = 23 + n
+                int blue = 27 + n
+                // Ash-grey scarred hide patches.
+                if ((x >= 28 && x < 66 && y < 40) || (x >= 36 && x < 66 && y >= 42 && y < 84)) {
+                    red += 28; green += 26; blue += 25
+                }
+                // Irregular dried-crimson streaks.
+                if (((x * 17 + y * 31 + (x * y) % 19) % 101) < 9 && y > 16) {
+                    red = 91 + n; green = 12 + n / 3; blue = 18 + n / 3
+                }
+                // Bone-coloured claws and teeth atlas area.
+                if (x >= 96 && y >= 40 && y < 64) {
+                    red = 142 + n; green = 132 + n; blue = 116 + n
+                }
+                // Mouth interior, gums and uneven teeth.
+                if (x >= 28 && x < 64 && y < 18) {
+                    if ((x % 8) < 2 || (x % 11) == 0) {
+                        red = 154 + n; green = 125 + n; blue = 112 + n
+                    } else {
+                        red = 9 + n / 4; green = 4; blue = 8
+                    }
+                }
+                red = Math.max(0, Math.min(255, red))
+                green = Math.max(0, Math.min(255, green))
+                blue = Math.max(0, Math.min(255, blue))
+                image.setRGB(x, y, (255 << 24) | (red << 16) | (green << 8) | blue)
+            }
+        }
+        javax.imageio.ImageIO.write(image, 'png', out)
+    }
+}
+tasks.named('processResources').configure { dependsOn tasks.named('generateCreatureTexture') }
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
