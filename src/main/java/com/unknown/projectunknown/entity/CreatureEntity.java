@@ -16,7 +16,6 @@ import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CreatureEntity extends PathfinderMob {
@@ -41,6 +40,11 @@ public class CreatureEntity extends PathfinderMob {
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.35D);
     }
 
+    public void setAttackSequenceDelay(int ticks) {
+        this.attackSequenceDelay = Math.max(0, ticks);
+        this.setNoAi(this.attackSequenceDelay > 0);
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -55,7 +59,6 @@ public class CreatureEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-
         if (this.level().isClientSide) return;
 
         if (this.attackSequenceDelay > 0) {
@@ -69,12 +72,10 @@ public class CreatureEntity extends PathfinderMob {
             }
         }
 
-        // Jump when a solid obstacle blocks forward movement.
         if (this.horizontalCollision && this.onGround() && this.attackSequenceDelay == 0) {
             this.getJumpControl().jump();
         }
 
-        // Smash only glass blocks directly between the creature and its target.
         if (this.glassBreakCooldown > 0) {
             this.glassBreakCooldown--;
         } else if (this.getTarget() != null && this.attackSequenceDelay == 0) {
@@ -104,22 +105,8 @@ public class CreatureEntity extends PathfinderMob {
             BlockState state = this.level().getBlockState(pos);
             if (state.is(Blocks.GLASS) || state.is(Blocks.GLASS_PANE)
                     || state.is(Blocks.TINTED_GLASS)
-                    || state.is(Blocks.WHITE_STAINED_GLASS) || state.is(Blocks.ORANGE_STAINED_GLASS)
-                    || state.is(Blocks.MAGENTA_STAINED_GLASS) || state.is(Blocks.LIGHT_BLUE_STAINED_GLASS)
-                    || state.is(Blocks.YELLOW_STAINED_GLASS) || state.is(Blocks.LIME_STAINED_GLASS)
-                    || state.is(Blocks.PINK_STAINED_GLASS) || state.is(Blocks.GRAY_STAINED_GLASS)
-                    || state.is(Blocks.LIGHT_GRAY_STAINED_GLASS) || state.is(Blocks.CYAN_STAINED_GLASS)
-                    || state.is(Blocks.PURPLE_STAINED_GLASS) || state.is(Blocks.BLUE_STAINED_GLASS)
-                    || state.is(Blocks.BROWN_STAINED_GLASS) || state.is(Blocks.GREEN_STAINED_GLASS)
-                    || state.is(Blocks.RED_STAINED_GLASS) || state.is(Blocks.BLACK_STAINED_GLASS)
-                    || state.is(Blocks.WHITE_STAINED_GLASS_PANE) || state.is(Blocks.ORANGE_STAINED_GLASS_PANE)
-                    || state.is(Blocks.MAGENTA_STAINED_GLASS_PANE) || state.is(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE)
-                    || state.is(Blocks.YELLOW_STAINED_GLASS_PANE) || state.is(Blocks.LIME_STAINED_GLASS_PANE)
-                    || state.is(Blocks.PINK_STAINED_GLASS_PANE) || state.is(Blocks.GRAY_STAINED_GLASS_PANE)
-                    || state.is(Blocks.LIGHT_GRAY_STAINED_GLASS_PANE) || state.is(Blocks.CYAN_STAINED_GLASS_PANE)
-                    || state.is(Blocks.PURPLE_STAINED_GLASS_PANE) || state.is(Blocks.BLUE_STAINED_GLASS_PANE)
-                    || state.is(Blocks.BROWN_STAINED_GLASS_PANE) || state.is(Blocks.GREEN_STAINED_GLASS_PANE)
-                    || state.is(Blocks.RED_STAINED_GLASS_PANE) || state.is(Blocks.BLACK_STAINED_GLASS_PANE)) {
+                    || state.getBlock() instanceof net.minecraft.world.level.block.StainedGlassBlock
+                    || state.getBlock() instanceof net.minecraft.world.level.block.StainedGlassPaneBlock) {
                 this.level().destroyBlock(pos, true, this);
                 return;
             }
