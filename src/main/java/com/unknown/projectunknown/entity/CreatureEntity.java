@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public class CreatureEntity extends PathfinderMob {
     private int attackSequenceDelay = 0;
     private int glassBreakCooldown = 0;
+    private int watcherDuration = 0;
 
     public CreatureEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -45,6 +46,12 @@ public class CreatureEntity extends PathfinderMob {
         this.setNoAi(this.attackSequenceDelay > 0);
     }
 
+    public void setWatcherDuration(int ticks) {
+        this.watcherDuration = Math.max(1, ticks);
+        this.setNoAi(true);
+        this.setSilent(true);
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
@@ -60,6 +67,12 @@ public class CreatureEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (this.level().isClientSide) return;
+
+        if (this.watcherDuration > 0) {
+            this.watcherDuration--;
+            if (this.watcherDuration == 0) this.discard();
+            return;
+        }
 
         if (this.attackSequenceDelay > 0) {
             this.attackSequenceDelay--;
