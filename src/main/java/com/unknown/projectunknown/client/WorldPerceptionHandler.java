@@ -12,8 +12,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.slf4j.Logger;
 
-import java.io.IOException;
-
 @Mod.EventBusSubscriber(modid = ProjectUnknown.MODID, value = Dist.CLIENT)
 public final class WorldPerceptionHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -44,7 +42,7 @@ public final class WorldPerceptionHandler {
             try {
                 mc.gameRenderer.loadEffect(EFFECT);
                 active = true;
-            } catch (IOException | RuntimeException exception) {
+            } catch (RuntimeException exception) {
                 LOGGER.error("Could not load the world perception shader", exception);
             }
         } else if (!threatened && active) {
