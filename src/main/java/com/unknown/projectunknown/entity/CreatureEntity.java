@@ -68,6 +68,9 @@ public class CreatureEntity extends PathfinderMob {
         super.tick();
         if (this.level().isClientSide) return;
 
+        // When badly wounded and actively hunting, the creature drops into its crawl stance.
+        this.setShiftKeyDown(this.getTarget() != null && this.getHealth() <= this.getMaxHealth() * 0.5F);
+
         if (this.watcherDuration > 0) {
             this.watcherDuration--;
             if (this.watcherDuration == 0) this.discard();
