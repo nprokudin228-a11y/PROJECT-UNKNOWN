@@ -16,6 +16,7 @@ public class ProjectUnknown {
         ModEntities.ENTITY_TYPES.register(modBus);
         modBus.addListener(this::createAttributes);
         MinecraftForge.EVENT_BUS.register(new SpawnHandler());
+        MinecraftForge.EVENT_BUS.register(new HorrorEventHandler());
     }
 
     private void createAttributes(EntityAttributeCreationEvent event) {
