@@ -3,6 +3,7 @@ package com.unknown.projectunknown.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -22,6 +23,9 @@ public class CreatureEntity extends PathfinderMob {
     private int attackSequenceDelay = 0;
     private int glassBreakCooldown = 0;
     private int watcherDuration = 0;
+    private int huntTicks = 0;
+    private Player huntedPlayer = null;
+    private boolean huntStarted = false;
 
     public CreatureEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -70,6 +74,24 @@ public class CreatureEntity extends PathfinderMob {
 
         // When badly wounded and actively hunting, the creature drops into its crawl stance.
         this.setShiftKeyDown(this.getTarget() != null && this.getHealth() <= this.getMaxHealth() * 0.5F);
+
+        if (!this.huntStarted && this.getTarget() instanceof Player player) {
+            this.huntStarted = true;
+            this.huntedPlayer = player;
+        }
+
+        if (this.huntStarted) {
+            // 40 seconds at 20 game ticks per second. Keep counting even if the player is temporarily lost.
+            if (this.huntedPlayer != null && !this.huntedPlayer.isAlive()) {
+                this.discard();
+                return;
+            }
+            this.huntTicks++;
+            if (this.huntTicks >= 800) {
+                this.discard();
+                return;
+            }
+        }
 
         if (this.watcherDuration > 0) {
             this.watcherDuration--;
